@@ -17,7 +17,7 @@ export class InicioSesion {
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient); // Añadido para procesar el registro
 
-  private readonly API_URL = 'http://localhost:3000/api';
+  private readonly API_URL = 'https://bakcend-5pyr.onrender.com/api';
 
   // Estados de la vista
   readonly modoVista = signal<'login' | 'registro'>('login');
