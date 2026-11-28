@@ -1,4 +1,3 @@
-// 1. IMPORTACIONES (Arriba del todo, sin duplicados)
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +6,6 @@ import { HttpClient } from '@angular/common/http';
 import { PedidosService, Pedido } from '../pedidos.service';
 import { SucursalesService } from '../../Sucursales/sucursales.service';
 
-// 2. INTERFACES DE LA IA (Justo antes de @Component)
 export interface AlertaIA {
   producto: string;
   incremento: number;
@@ -23,57 +21,6 @@ export interface ProyeccionProducto {
 }
 
 @Component({
-  selector: 'app-admin', // (o el selector que ya tengas)
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  templateUrl: './admin.html',
-  styleUrl: './admin.css'
-})
-export class AdminComponent { // (mantén el nombre de clase que ya tienes)
-
-  // --- AQUÍ ESTÁN TUS SERVICIOS Y SEÑALES QUE YA TENÍAS ---
-  pedidosService = inject(PedidosService);
-  sucursalesService = inject(SucursalesService);
-  // (tus otras variables como busqueda, sucursalFiltro, etc.)
-
-  // 3. AQUÍ PEGAS LO NUEVO DE PASTRYTREND AI (Dentro de la clase)
-  private http = inject(HttpClient);
-  private readonly IA_API_URL = 'https://bakcend-5pyr.onrender.com/api/ia/proyecciones';
-
-  pestanaActiva = signal<'pedidos' | 'proyecciones'>('pedidos');
-  cargandoIA = signal<boolean>(false);
-  alertasIA = signal<AlertaIA[]>([]);
-  proyeccionesTabla = signal<ProyeccionProducto[]>([]);
-  ultimaActualizacionIA = signal<string>('');
-
-  // --- AQUÍ ESTÁN TUS FUNCIONES QUE YA TENÍAS (verDetalle, actualizarEstadoAdmin, etc.) ---
-
-  // 4. AQUÍ PEGAS LAS 2 FUNCIONES DE LA IA (Antes de la última llave '}' que cierra la clase)
-  cambiarPestana(tab: 'pedidos' | 'proyecciones') {
-    this.pestanaActiva.set(tab);
-    if (tab === 'proyecciones' && this.alertasIA().length === 0 && this.proyeccionesTabla().length === 0) {
-      this.cargarProyeccionesIA();
-    }
-  }
-
-  cargarProyeccionesIA() {
-    this.cargandoIA.set(true);
-    this.http.get<any>(this.IA_API_URL).subscribe({
-      next: (res) => {
-        this.alertasIA.set(res.alertas || []);
-        this.proyeccionesTabla.set(res.proyeccion_semanal || []);
-        this.ultimaActualizacionIA.set(res.fecha_analisis || '');
-        this.cargandoIA.set(false);
-      },
-      error: (err) => {
-        console.error('Error cargando PastryTrend AI:', err);
-        this.cargandoIA.set(false);
-      }
-    });
-  }
-
-} 
-@Component({
   selector: 'app-admin-pedidos',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
@@ -83,6 +30,15 @@ export class AdminComponent { // (mantén el nombre de clase que ya tienes)
 export class Admin {
   public pedidosService = inject(PedidosService);
   public sucursalesService = inject(SucursalesService);
+  private http = inject(HttpClient);
+  private readonly IA_API_URL = 'https://bakcend-5pyr.onrender.com/api/ia/proyecciones';
+
+  // Control de pestañas y estado de PastryTrend AI
+  readonly pestanaActiva = signal<'pedidos' | 'proyecciones'>('pedidos');
+  readonly cargandoIA = signal<boolean>(false);
+  readonly alertasIA = signal<AlertaIA[]>([]);
+  readonly proyeccionesTabla = signal<ProyeccionProducto[]>([]);
+  readonly ultimaActualizacionIA = signal<string>('');
 
   // Filtros globales de administración
   readonly sucursalFiltro = signal<string>('Todas');
@@ -152,6 +108,30 @@ export class Admin {
       };
     });
   });
+
+  // Métodos de PastryTrend AI
+  cambiarPestana(tab: 'pedidos' | 'proyecciones'): void {
+    this.pestanaActiva.set(tab);
+    if (tab === 'proyecciones' && this.alertasIA().length === 0 && this.proyeccionesTabla().length === 0) {
+      this.cargarProyeccionesIA();
+    }
+  }
+
+  cargarProyeccionesIA(): void {
+    this.cargandoIA.set(true);
+    this.http.get<any>(this.IA_API_URL).subscribe({
+      next: (res) => {
+        this.alertasIA.set(res.alertas || []);
+        this.proyeccionesTabla.set(res.proyeccion_semanal || []);
+        this.ultimaActualizacionIA.set(res.fecha_analisis || '');
+        this.cargandoIA.set(false);
+      },
+      error: (err) => {
+        console.error('Error cargando PastryTrend AI:', err);
+        this.cargandoIA.set(false);
+      }
+    });
+  }
 
   verDetalle(pedido: Pedido): void {
     this.pedidoDetalle.set(pedido);
