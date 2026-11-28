@@ -309,7 +309,7 @@ export class SucursalesService {
   private facturacionService = inject(FacturacionService);
 
   /** URL del endpoint de chat en Node.js (cámbiala por tu URL de Railway/Render en producción) */
-  private readonly API_CHAT_URL = 'http://localhost:3000/api/chat/mensajes';
+  private readonly API_CHAT_URL = 'https://bakcend-5pyr.onrender.com/api/chat/mensajes';
 
   /** Lista reactiva de sucursales en Durango */
   readonly sucursales = signal<Sucursal[]>(this.cargarSucursales());
