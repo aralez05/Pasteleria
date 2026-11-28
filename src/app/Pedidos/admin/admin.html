@@ -1,30 +1,4 @@
 <div class="pedidos-wrapper">
-  <!-- Barra de Conmutación de Roles para Pruebas -->
-  <!--
-  <div class="role-selector-bar">
-    <div class="role-selector-container">
-      <div class="role-info">
-        <span class="role-tag admin-tag">
-          <span class="material-symbols-outlined">admin_panel_settings</span> Modo Administrador General
-        </span>
-        <span class="role-desc">Auditoría consolidada de pedidos de <strong>todas las sucursales</strong> de la cadena.</span>
-      </div>
-      <div class="role-switcher">
-        <span class="switch-label">Cambiar de rol:</span>
-        <a routerLink="/pedidos/cliente" class="role-pill">
-          <span class="material-symbols-outlined">person</span> Mis Pedidos (Cliente)
-        </a>
-        <a routerLink="/pedidos/trabajador" class="role-pill">
-          <span class="material-symbols-outlined">badge</span> Mi Tienda (Trabajador)
-        </a>
-        <a routerLink="/pedidos/admin" class="role-pill active">
-          <span class="material-symbols-outlined">admin_panel_settings</span> Todas las Tiendas (Admin)
-        </a>
-      </div>
-    </div>
-  </div>
-  -->
-
   <div class="pedidos-container">
     <!-- Encabezado Administrador -->
     <header class="pedidos-header">
@@ -36,29 +10,35 @@
       <p class="pedidos-subtitle">
         Visualiza y audita en tiempo real el flujo de pedidos de todas las sucursales de Durango, volumen de ventas y tiempos de horneado.
       </p>
-      <!-- SELECTOR DE PESTAÑAS (PEDIDOS vs PASTRYTREND AI) -->
-   <div class="admin-tabs-bar">
-     <button 
-       type="button" 
-       class="admin-tab-btn" 
-       [class.active]="pestanaActiva() === 'pedidos'"
-       (click)="cambiarPestana('pedidos')"
-     >
-       <span class="material-symbols-outlined">receipt_long</span>
-       <span>Auditoría de Pedidos</span>
-     </button>
 
-     <button 
-       type="button" 
-       class="admin-tab-btn tab-ia" 
-       [class.active]="pestanaActiva() === 'proyecciones'"
-       (click)="cambiarPestana('proyecciones')"
-     >
-       <span class="material-symbols-outlined">auto_awesome</span>
-       <span>Proyecciones (PastryTrend AI)</span>
-     </button>
-   </div>
-@if (pestanaActiva() === 'pedidos') {
+      <!-- SELECTOR DE PESTAÑAS (PEDIDOS vs PASTRYTREND AI) -->
+      <div class="admin-tabs-bar">
+        <button 
+          type="button" 
+          class="admin-tab-btn" 
+          [class.active]="pestanaActiva() === 'pedidos'"
+          (click)="cambiarPestana('pedidos')"
+        >
+          <span class="material-symbols-outlined">receipt_long</span>
+          <span>Auditoría de Pedidos</span>
+        </button>
+
+        <button 
+          type="button" 
+          class="admin-tab-btn tab-ia" 
+          [class.active]="pestanaActiva() === 'proyecciones'"
+          (click)="cambiarPestana('proyecciones')"
+        >
+          <span class="material-symbols-outlined">auto_awesome</span>
+          <span>Proyecciones (PastryTrend AI)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 1: AUDITORÍA DE PEDIDOS                                     -->
+    <!-- =================================================================== -->
+    @if (pestanaActiva() === 'pedidos') {
       <!-- 4 TARJETAS KPI GLOBALES DE TODAS LAS TIENDAS -->
       <div class="kpi-master-grid">
         <div class="kpi-master-card card-total">
@@ -97,292 +77,292 @@
           <div class="kpi-footer">Clientes satisfechos</div>
         </div>
       </div>
-    </header>
 
-    <!-- DESGLOSE COMPARATIVO POR CADA SUCURSAL -->
-    <section class="branches-overview-section">
-      <div class="section-title-row">
-        <h3>
-          <span class="material-symbols-outlined">storefront</span>
-          <span>Desglose Operativo por Tienda</span>
-        </h3>
-        <span class="section-badge">{{ sucursalesService.sucursales().length }} Sucursales Activas</span>
-      </div>
+      <!-- DESGLOSE COMPARATIVO POR CADA SUCURSAL -->
+      <section class="branches-overview-section">
+        <div class="section-title-row">
+          <h3>
+            <span class="material-symbols-outlined">storefront</span>
+            <span>Desglose Operativo por Tienda</span>
+          </h3>
+          <span class="section-badge">{{ sucursalesService.sucursales().length }} Sucursales Activas</span>
+        </div>
 
-      <div class="branches-cards-row">
-        @for (m of metricasPorSucursal(); track m.sucursal.id) {
-          <div 
-            class="branch-summary-card" 
-            [class.selected]="sucursalFiltro() === m.sucursal.id"
-            (click)="sucursalFiltro.set(sucursalFiltro() === m.sucursal.id ? 'Todas' : m.sucursal.id)"
-          >
-            <div class="branch-card-header">
-              <span class="branch-tag">{{ m.sucursal.zona }}</span>
-              <span class="branch-order-count">{{ m.totalPedidos }} pedidos</span>
-            </div>
-            <h4 class="branch-card-name">{{ m.sucursal.nombre }}</h4>
-            <div class="branch-stats-mini">
-              <div>
-                <small>En proceso:</small>
-                <strong>{{ m.activos }}</strong>
+        <div class="branches-cards-row">
+          @for (m of metricasPorSucursal(); track m.sucursal.id) {
+            <div 
+              class="branch-summary-card" 
+              [class.selected]="sucursalFiltro() === m.sucursal.id"
+              (click)="sucursalFiltro.set(sucursalFiltro() === m.sucursal.id ? 'Todas' : m.sucursal.id)"
+            >
+              <div class="branch-card-header">
+                <span class="branch-tag">{{ m.sucursal.zona }}</span>
+                <span class="branch-order-count">{{ m.totalPedidos }} pedidos</span>
               </div>
-              <div>
-                <small>Ventas:</small>
-                <strong>${{ m.totalIngresos }}</strong>
+              <h4 class="branch-card-name">{{ m.sucursal.nombre }}</h4>
+              <div class="branch-stats-mini">
+                <div>
+                  <small>En proceso:</small>
+                  <strong>{{ m.activos }}</strong>
+                </div>
+                <div>
+                  <small>Ventas:</small>
+                  <strong>${{ m.totalIngresos }}</strong>
+                </div>
+              </div>
+              <div class="filter-hint">
+                {{ sucursalFiltro() === m.sucursal.id ? '✓ Filtrando esta tienda' : 'Clic para filtrar' }}
               </div>
             </div>
-            <div class="filter-hint">
-              {{ sucursalFiltro() === m.sucursal.id ? '✓ Filtrando esta tienda' : 'Clic para filtrar' }}
-            </div>
-          </div>
-        }
-      </div>
-    </section>
-
-    <!-- BARRA DE FILTROS GLOBALES -->
-    <div class="admin-toolbar">
-      <div class="search-input-wrap">
-        <span class="material-symbols-outlined">search</span>
-        <input 
-          type="text" 
-          placeholder="Buscar por folio, cliente, sucursal o pastel..." 
-          [ngModel]="busqueda()"
-          (ngModelChange)="busqueda.set($event)"
-          class="search-box-input"
-        />
-        @if (busqueda()) {
-          <button type="button" class="clear-search-btn" (click)="busqueda.set('')">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        }
-      </div>
-
-      <!-- Filtro por Sucursal -->
-      <div class="select-group">
-        <label for="filtroSucursal">Sucursal:</label>
-        <select 
-          id="filtroSucursal"
-          [ngModel]="sucursalFiltro()" 
-          (ngModelChange)="sucursalFiltro.set($event)"
-          class="toolbar-select"
-        >
-          <option value="Todas">Todas las Sucursales (Consolidado)</option>
-          @for (suc of sucursalesService.sucursales(); track suc.id) {
-            <option [value]="suc.id">{{ suc.nombre }}</option>
           }
-        </select>
-      </div>
+        </div>
+      </section>
 
-      <!-- Filtro por Estado -->
-      <div class="select-group">
-        <label for="filtroEstado">Estado:</label>
-        <select 
-          id="filtroEstado"
-          [ngModel]="estadoFiltro()" 
-          (ngModelChange)="estadoFiltro.set($event)"
-          class="toolbar-select"
-        >
-          <option value="Todos">Todos los Estados</option>
-          <option value="Pendiente">Pendiente</option>
-          <option value="En Horno">En Horno</option>
-          <option value="Decorando">Decorando</option>
-          <option value="Listo">Listo</option>
-          <option value="Entregado">Entregado</option>
-          <option value="Cancelado">Cancelado</option>
-        </select>
-      </div>
-    </div>
+      <!-- BARRA DE FILTROS GLOBALES -->
+      <div class="admin-toolbar">
+        <div class="search-input-wrap">
+          <span class="material-symbols-outlined">search</span>
+          <input 
+            type="text" 
+            placeholder="Buscar por folio, cliente, sucursal o pastel..." 
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+            class="search-box-input"
+          />
+          @if (busqueda()) {
+            <button type="button" class="clear-search-btn" (click)="busqueda.set('')">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          }
+        </div>
 
-    <!-- TABLA MAESTRA DE AUDITORÍA DE PEDIDOS (ADMIN) -->
-    @if (pedidosGlobales().length > 0) {
-      <div class="admin-table-container">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Folio</th>
-              <th>Sucursal Asignada</th>
-              <th>Cliente & Teléfono</th>
-              <th>Detalle de Productos</th>
-              <th>Modalidad</th>
-              <th>Monto Total</th>
-              <th>Estado Actual</th>
-              <th>Gestión Admin</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (pedido of pedidosGlobales(); track pedido.id) {
-              <tr>
-                <td>
-                  <strong class="folio-text">{{ pedido.id }}</strong>
-                  <small class="folio-date">{{ pedido.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</small>
-                </td>
-
-                <!-- Sucursal -->
-                <td>
-                  <div class="branch-pill-table">
-                    <span class="material-symbols-outlined">storefront</span>
-                    <span>{{ pedido.sucursalNombre }}</span>
-                  </div>
-                </td>
-
-                <!-- Cliente -->
-                <td>
-                  <div class="client-title">{{ pedido.clienteNombre }}</div>
-                  <div class="client-sub">{{ pedido.clienteTelefono }}</div>
-                </td>
-
-                <!-- Productos -->
-                <td>
-                  <div class="products-summary">
-                    @for (it of pedido.items; track it.nombre) {
-                      <span class="product-chip">
-                        {{ it.cantidad }}x {{ it.nombre }}
-                      </span>
-                    }
-                  </div>
-                </td>
-
-                <!-- Modalidad -->
-                <td>
-                  <span class="delivery-type-tag" [class.delivery-dom]="pedido.metodoEntrega === 'Domicilio'">
-                    <span class="material-symbols-outlined">
-                      {{ pedido.metodoEntrega === 'Domicilio' ? 'local_shipping' : 'shopping_bag' }}
-                    </span>
-                    <span>{{ pedido.metodoEntrega }}</span>
-                  </span>
-                </td>
-
-                <!-- Total -->
-                <td>
-                  <span class="price-cell">${{ pedido.total }}</span>
-                  <small class="pay-cell">{{ pedido.metodoPago }}</small>
-                </td>
-
-                <!-- Estado -->
-                <td>
-                  <span class="status-badge" [ngClass]="getEstadoClass(pedido.estado)">
-                    <span class="material-symbols-outlined icon">{{ getEstadoIcon(pedido.estado) }}</span>
-                    <span>{{ pedido.estado }}</span>
-                  </span>
-                </td>
-
-                <!-- Acciones Admin -->
-                <td>
-                  <button type="button" class="btn-table-admin" (click)="verDetalle(pedido)">
-                    <span class="material-symbols-outlined">tune</span>
-                    <span>Administrar</span>
-                  </button>
-                </td>
-              </tr>
+        <!-- Filtro por Sucursal -->
+        <div class="select-group">
+          <label for="filtroSucursal">Sucursal:</label>
+          <select 
+            id="filtroSucursal"
+            [ngModel]="sucursalFiltro()" 
+            (ngModelChange)="sucursalFiltro.set($event)"
+            class="toolbar-select"
+          >
+            <option value="Todas">Todas las Sucursales (Consolidado)</option>
+            @for (suc of sucursalesService.sucursales(); track suc.id) {
+              <option [value]="suc.id">{{ suc.nombre }}</option>
             }
-          </tbody>
-        </table>
+          </select>
+        </div>
+
+        <!-- Filtro por Estado -->
+        <div class="select-group">
+          <label for="filtroEstado">Estado:</label>
+          <select 
+            id="filtroEstado"
+            [ngModel]="estadoFiltro()" 
+            (ngModelChange)="estadoFiltro.set($event)"
+            class="toolbar-select"
+          >
+            <option value="Todos">Todos los Estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En Horno">En Horno</option>
+            <option value="Decorando">Decorando</option>
+            <option value="Listo">Listo</option>
+            <option value="Entregado">Entregado</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
       </div>
-    } @else {
-      <div class="empty-search-box">
-        <span class="material-symbols-outlined icon">search_off</span>
-        <h3>No se encontraron pedidos con los criterios de búsqueda</h3>
-        <p>Prueba ajustando el filtro de sucursal, estado o limpiando el texto del buscador.</p>
-      </div>
+
+      <!-- TABLA MAESTRA DE AUDITORÍA DE PEDIDOS (ADMIN) -->
+      @if (pedidosGlobales().length > 0) {
+        <div class="admin-table-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Sucursal Asignada</th>
+                <th>Cliente & Teléfono</th>
+                <th>Detalle de Productos</th>
+                <th>Modalidad</th>
+                <th>Monto Total</th>
+                <th>Estado Actual</th>
+                <th>Gestión Admin</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pedido of pedidosGlobales(); track pedido.id) {
+                <tr>
+                  <td>
+                    <strong class="folio-text">{{ pedido.id }}</strong>
+                    <small class="folio-date">{{ pedido.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</small>
+                  </td>
+
+                  <!-- Sucursal -->
+                  <td>
+                    <div class="branch-pill-table">
+                      <span class="material-symbols-outlined">storefront</span>
+                      <span>{{ pedido.sucursalNombre }}</span>
+                    </div>
+                  </td>
+
+                  <!-- Cliente -->
+                  <td>
+                    <div class="client-title">{{ pedido.clienteNombre }}</div>
+                    <div class="client-sub">{{ pedido.clienteTelefono }}</div>
+                  </td>
+
+                  <!-- Productos -->
+                  <td>
+                    <div class="products-summary">
+                      @for (it of pedido.items; track it.nombre) {
+                        <span class="product-chip">
+                          {{ it.cantidad }}x {{ it.nombre }}
+                        </span>
+                      }
+                    </div>
+                  </td>
+
+                  <!-- Modalidad -->
+                  <td>
+                    <span class="delivery-type-tag" [class.delivery-dom]="pedido.metodoEntrega === 'Domicilio'">
+                      <span class="material-symbols-outlined">
+                        {{ pedido.metodoEntrega === 'Domicilio' ? 'local_shipping' : 'shopping_bag' }}
+                      </span>
+                      <span>{{ pedido.metodoEntrega }}</span>
+                    </span>
+                  </td>
+
+                  <!-- Total -->
+                  <td>
+                    <span class="price-cell">${{ pedido.total }}</span>
+                    <small class="pay-cell">{{ pedido.metodoPago }}</small>
+                  </td>
+
+                  <!-- Estado -->
+                  <td>
+                    <span class="status-badge" [ngClass]="getEstadoClass(pedido.estado)">
+                      <span class="material-symbols-outlined icon">{{ getEstadoIcon(pedido.estado) }}</span>
+                      <span>{{ pedido.estado }}</span>
+                    </span>
+                  </td>
+
+                  <!-- Acciones Admin -->
+                  <td>
+                    <button type="button" class="btn-table-admin" (click)="verDetalle(pedido)">
+                      <span class="material-symbols-outlined">tune</span>
+                      <span>Administrar</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-search-box">
+          <span class="material-symbols-outlined icon">search_off</span>
+          <h3>No se encontraron pedidos con los criterios de búsqueda</h3>
+          <p>Prueba ajustando el filtro de sucursal, estado o limpiando el texto del buscador.</p>
+        </div>
+      }
+    }
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 2: PROYECCIONES (PASTRYTREND AI)                            -->
+    <!-- =================================================================== -->
+    @if (pestanaActiva() === 'proyecciones') {
+      <section class="ia-dashboard-section">
+        <div class="ia-header-bar">
+          <div>
+            <h2 class="ia-section-title">
+              <span class="material-symbols-outlined">insights</span>
+              <span>Pronóstico de Demanda e Inventario (Próximas 2 Semanas)</span>
+            </h2>
+            <p class="ia-section-desc">
+              Modelo predictivo entrenado con el historial de pedidos entregados y estacionalidad.
+              @if (ultimaActualizacionIA()) {
+                <small> · Último análisis: {{ ultimaActualizacionIA() }}</small>
+              }
+            </p>
+          </div>
+
+          <button 
+            type="button" 
+            class="btn-recalcular-ia" 
+            (click)="cargarProyeccionesIA()" 
+            [disabled]="cargandoIA()"
+          >
+            <span class="material-symbols-outlined">refresh</span>
+            <span>{{ cargandoIA() ? 'Analizando historial...' : 'Recalcular Pronóstico' }}</span>
+          </button>
+        </div>
+
+        @if (cargandoIA()) {
+          <div class="ia-loading-card">
+            <span class="material-symbols-outlined spin-icon">psychology</span>
+            <h3>Ejecutando modelo predictivo en Python...</h3>
+            <p>Analizando tendencias de sabores, temporadas festivas y rotación de materia prima.</p>
+          </div>
+        } @else {
+          <div class="ia-alerts-grid">
+            @for (alerta of alertasIA(); track alerta.producto) {
+              <div class="ia-alert-card" [class.info-mode]="alerta.incremento === 0">
+                <div class="ia-alert-top">
+                  <span class="ia-badge-growth">
+                    {{ alerta.incremento > 0 ? '+' + alerta.incremento + '% Demanda Esperada' : 'Estado del Modelo' }}
+                  </span>
+                </div>
+                <h3 class="ia-product-name">{{ alerta.producto }}</h3>
+                <p class="ia-alert-msg">{{ alerta.mensaje }}</p>
+                <div class="ia-stock-box">
+                  <span class="material-symbols-outlined">inventory_2</span>
+                  <span><strong>Sugerencia:</strong> {{ alerta.accion }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div class="ia-alert-card info-mode">
+                <h3 class="ia-product-name">Demanda Estable</h3>
+                <p class="ia-alert-msg">No se detectan picos extraordinarios mayores al 15% para las próximas dos semanas.</p>
+              </div>
+            }
+          </div>
+
+          @if (proyeccionesTabla().length > 0) {
+            <div class="admin-table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Pastel / Producto</th>
+                    <th>Promedio Semanal Histórico</th>
+                    <th>Demanda Pronosticada (2 Semanas)</th>
+                    <th>Variación Estimada</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of proyeccionesTabla(); track item.producto) {
+                    <tr>
+                      <td><strong class="folio-text">{{ item.producto }}</strong></td>
+                      <td>{{ item.promedio_actual }} uds. / sem</td>
+                      <td><strong>{{ item.proyeccion_2_semanas }} uds.</strong></td>
+                      <td>
+                        <span 
+                          class="ia-var-pill" 
+                          [class.var-up]="item.variacion_porcentual > 0"
+                          [class.var-down]="item.variacion_porcentual < 0"
+                        >
+                          {{ item.variacion_porcentual > 0 ? '+' : '' }}{{ item.variacion_porcentual }}%
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </section>
     }
   </div>
-}
 
- <!-- =================================================================== -->
- <!-- NUEVA PESTAÑA: PROYECCIONES (PASTRYTREND AI)                        -->
- <!-- =================================================================== -->
- @if (pestanaActiva() === 'proyecciones') {
-   <section class="ia-dashboard-section">
-     <div class="ia-header-bar">
-       <div>
-         <h2 class="ia-section-title">
-           <span class="material-symbols-outlined">insights</span>
-           <span>Pronóstico de Demanda e Inventario (Próximas 2 Semanas)</span>
-         </h2>
-         <p class="ia-section-desc">
-           Modelo predictivo entrenado con el historial de pedidos entregados y estacionalidad.
-           @if (ultimaActualizacionIA()) {
-             <small> · Último análisis: {{ ultimaActualizacionIA() }}</small>
-           }
-         </p>
-       </div>
-
-       <button 
-         type="button" 
-         class="btn-recalcular-ia" 
-         (click)="cargarProyeccionesIA()" 
-         [disabled]="cargandoIA()"
-       >
-         <span class="material-symbols-outlined">refresh</span>
-         <span>{{ cargandoIA() ? 'Analizando historial...' : 'Recalcular Pronóstico' }}</span>
-       </button>
-     </div>
-
-     @if (cargandoIA()) {
-       <div class="ia-loading-card">
-         <span class="material-symbols-outlined spin-icon">psychology</span>
-         <h3>Ejecutando modelo predictivo en Python...</h3>
-         <p>Analizando tendencias de sabores, temporadas festivas y rotación de materia prima.</p>
-       </div>
-     } @else {
-       <div class="ia-alerts-grid">
-         @for (alerta of alertasIA(); track alerta.producto) {
-           <div class="ia-alert-card" [class.info-mode]="alerta.incremento === 0">
-             <div class="ia-alert-top">
-               <span class="ia-badge-growth">
-                 {{ alerta.incremento > 0 ? '+' + alerta.incremento + '% Demanda Esperada' : 'Estado del Modelo' }}
-               </span>
-             </div>
-             <h3 class="ia-product-name">{{ alerta.producto }}</h3>
-             <p class="ia-alert-msg">{{ alerta.mensaje }}</p>
-             <div class="ia-stock-box">
-               <span class="material-symbols-outlined">inventory_2</span>
-               <span><strong>Sugerencia:</strong> {{ alerta.accion }}</span>
-             </div>
-           </div>
-         } @empty {
-           <div class="ia-alert-card info-mode">
-             <h3 class="ia-product-name">Demanda Estable</h3>
-             <p class="ia-alert-msg">No se detectan picos extraordinarios mayores al 15% para las próximas dos semanas.</p>
-           </div>
-         }
-       </div>
-
-       @if (proyeccionesTabla().length > 0) {
-         <div class="admin-table-container">
-           <table class="admin-table">
-             <thead>
-               <tr>
-                 <th>Pastel / Producto</th>
-                 <th>Promedio Semanal Histórico</th>
-                 <th>Demanda Pronosticada (2 Semanas)</th>
-                 <th>Variación Estimada</th>
-               </tr>
-             </thead>
-             <tbody>
-               @for (item of proyeccionesTabla(); track item.producto) {
-                 <tr>
-                   <td><strong class="folio-text">{{ item.producto }}</strong></td>
-                   <td>{{ item.promedio_actual }} uds. / sem</td>
-                   <td><strong>{{ item.proyeccion_2_semanas }} uds.</strong></td>
-                   <td>
-                     <span 
-                       class="ia-var-pill" 
-                       [class.var-up]="item.variacion_porcentual > 0"
-                       [class.var-down]="item.variacion_porcentual < 0"
-                     >
-                       {{ item.variacion_porcentual > 0 ? '+' : '' }}{{ item.variacion_porcentual }}%
-                     </span>
-                   </td>
-                 </tr>
-               }
-             </tbody>
-           </table>
-         </div>
-       }
-     }
-   </section>
- }
   <!-- MODAL DE ADMINISTRACIÓN Y AUDITORÍA DE PEDIDO -->
   @if (pedidoDetalle()) {
     <div class="modal-overlay" (click)="cerrarDetalle()">
