@@ -51,8 +51,22 @@ export interface MensajeChat {
   avatar: string;
   texto: string;
   fechaHora: string;
-  tipo: 'normal' | 'alerta_stock' | 'pedido_urgente' | 'aviso_admin';
+  tipo: 'normal' | 'alerta_stock' | 'pedido_urgente' | 'aviso_admin' | 'bot';
   productoRelacionado?: string;
+}
+
+interface RespuestaBackendChat {
+  mensajeUsuario: unknown;
+  respuestaBot: {
+    id: number;
+    sala: string;
+    remitenteId: string;
+    remitenteNombre: string;
+    remitenteRol: string;
+    esBot: boolean;
+    mensaje: string;
+    fecha: string;
+  } | null;
 }
 
 const STORAGE_KEY_SUCURSALES = 'olenka_ezis_durango_sucursales';
@@ -294,6 +308,9 @@ export class SucursalesService {
   private http = inject(HttpClient);
   private facturacionService = inject(FacturacionService);
 
+  /** URL del endpoint de chat en Node.js (cámbiala por tu URL de Railway/Render en producción) */
+  private readonly API_CHAT_URL = 'http://localhost:3000/api/chat/mensajes';
+
   /** Lista reactiva de sucursales en Durango */
   readonly sucursales = signal<Sucursal[]>(this.cargarSucursales());
 
@@ -325,7 +342,6 @@ export class SucursalesService {
   });
 
   constructor() {
-    // Sincronizar el empleado que escribe en el chat cuando el usuario cambia de cuenta en la app
     this.sincronizarEmpleadoConSesion();
   }
 
@@ -453,19 +469,17 @@ export class SucursalesService {
   }
 
   // =========================================================================
-  // ACCIONES DE CHAT INTER-SUCURSALES
+  // ACCIONES DE CHAT INTER-SUCURSALES & CHATBOT ASISTENTE
   // =========================================================================
 
-  /** Envía un nuevo mensaje al chat general de sucursales */
+  /** Envía un nuevo mensaje al chat general de sucursales y consulta al chatbot si aplica */
   enviarMensaje(
     texto: string,
-    tipo: 'normal' | 'alerta_stock' | 'pedido_urgente' | 'aviso_admin' = 'normal',
+    tipo: 'normal' | 'alerta_stock' | 'pedido_urgente' | 'aviso_admin' | 'bot' = 'normal',
     productoRelacionado?: string
   ): void {
-    if (!texto.trim()) return;
-
-    // Asegurar que use el usuario autenticado activo si existe
-    this.sincronizarEmpleadoConSesion();
+    const textoLimpio = texto.trim();
+    if (!textoLimpio) return;
 
     const emp = this.empleadoActivo();
     const ahora = new Date();
@@ -479,7 +493,7 @@ export class SucursalesService {
       sucursalNombre: emp.sucursalNombre,
       rol: emp.rol,
       avatar: emp.avatar,
-      texto: texto.trim(),
+      texto: textoLimpio,
       fechaHora,
       tipo,
       productoRelacionado
@@ -487,6 +501,68 @@ export class SucursalesService {
 
     this.chatMensajes.update(mensajes => [...mensajes, nuevoMensaje]);
     this.persistirChat();
+
+    // Determinar si el mensaje debe activar al chatbot en el backend
+    const invocarBot = tipo === 'bot' || /@bot\b/i.test(textoLimpio);
+
+    this.http
+      .post<RespuestaBackendChat>(this.API_CHAT_URL, {
+        sala: 'inter-locales',
+        remitenteId: emp.id,
+        remitenteNombre: `${emp.nombre} (${emp.sucursalNombre})`,
+        remitenteRol: emp.rol,
+        mensaje: textoLimpio,
+        invocarBot
+      })
+      .subscribe({
+        next: (res) => {
+          if (res?.respuestaBot) {
+            const msgBot: MensajeChat = {
+              id: 'bot-' + res.respuestaBot.id,
+              empleadoId: 'BOT-IA',
+              empleadoNombre: 'Asistente Olenka',
+              sucursalId: 'sistema',
+              sucursalNombre: 'Sistema Central',
+              rol: 'Asistente Virtual',
+              avatar: '🤖',
+              texto: res.respuestaBot.mensaje,
+              fechaHora: new Date().toLocaleTimeString('es-MX', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+              }),
+              tipo: 'bot'
+            };
+
+            this.chatMensajes.update(mensajes => [...mensajes, msgBot]);
+            this.persistirChat();
+          }
+        },
+        error: (err) => {
+          console.error('Error al comunicarse con el backend del chat:', err);
+          if (invocarBot) {
+            const msgErrorBot: MensajeChat = {
+              id: 'bot-err-' + Date.now(),
+              empleadoId: 'BOT-IA',
+              empleadoNombre: 'Asistente Olenka',
+              sucursalId: 'sistema',
+              sucursalNombre: 'Sistema Central',
+              rol: 'Asistente Virtual',
+              avatar: '🤖',
+              texto: '⚠️ No pude conectar con el servidor para consultar la base de datos en vivo. Verifica que el backend esté encendido.',
+              fechaHora: new Date().toLocaleTimeString('es-MX', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+              }),
+              tipo: 'bot'
+            };
+
+            this.chatMensajes.update(mensajes => [...mensajes, msgErrorBot]);
+            this.persistirChat();
+          }
+        }
+      });
   }
 
   /** Permite cambiar el perfil del empleado activo que está chateando */
@@ -555,7 +631,6 @@ export class SucursalesService {
 
     if (exito) {
       this.persistirSucursales();
-      // Enviar aviso automático al chat general
       const prodNombre = INVENTARIO_BASE.find(i => i.productoId === productoId)?.productoNombre || 'Producto';
       const origenNom = this.sucursales().find(s => s.id === origenSucursalId)?.nombre || origenSucursalId;
       const destinoNom = this.sucursales().find(s => s.id === destinoSucursalId)?.nombre || destinoSucursalId;

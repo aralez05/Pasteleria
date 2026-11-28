@@ -56,7 +56,7 @@
     <!-- Grid Principal: Chat General (60%) + Mapa de Durango (40%) -->
     <div class="worker-main-grid">
       <!-- ============================================================= -->
-      <!-- COLUMNA IZQUIERDA: CHAT GENERAL INTER-SUCURSALES -->
+      <!-- COLUMNA IZQUIERDA: CHAT GENERAL INTER-SUCURSALES + CHATBOT -->
       <!-- ============================================================= -->
       <section class="chat-section-card" aria-label="Chat Inter-Sucursales">
         <!-- Cabecera del Chat con Filtros -->
@@ -65,43 +65,32 @@
             <span class="material-symbols-outlined chat-header-icon">forum</span>
             <div>
               <h3 class="chat-main-title">Chat General de Sucursales Durango</h3>
-              <span class="chat-sub">Red interna en tiempo real entre panaderos, cajeras y encargados</span>
+              <span class="chat-sub">Red interna en tiempo real • Escribe <strong>&#64;bot</strong> para consultar stock
+                o pedidos</span>
             </div>
           </div>
 
           <!-- Filtro de Mensajes -->
           <div class="chat-filters">
-            <button
-              type="button"
-              class="chat-filter-pill"
-              [class.active]="filtroChat() === 'todos'"
-              (click)="filtroChat.set('todos')"
-            >
+            <button type="button" class="chat-filter-pill" [class.active]="filtroChat() === 'todos'"
+              (click)="filtroChat.set('todos')">
               Todos ({{ sucursalesService.chatMensajes().length }})
             </button>
-            <button
-              type="button"
-              class="chat-filter-pill alert-filter"
-              [class.active]="filtroChat() === 'alerta_stock'"
-              (click)="filtroChat.set('alerta_stock')"
-            >
+            <button type="button" class="chat-filter-pill alert-filter" [class.active]="filtroChat() === 'alerta_stock'"
+              (click)="filtroChat.set('alerta_stock')">
               ⚠️ Stock Bajo
             </button>
-            <button
-              type="button"
-              class="chat-filter-pill urgent-filter"
-              [class.active]="filtroChat() === 'pedido_urgente'"
-              (click)="filtroChat.set('pedido_urgente')"
-            >
+            <button type="button" class="chat-filter-pill urgent-filter"
+              [class.active]="filtroChat() === 'pedido_urgente'" (click)="filtroChat.set('pedido_urgente')">
               🚨 Pedidos Urgentes
             </button>
-            <button
-              type="button"
-              class="chat-filter-pill admin-filter"
-              [class.active]="filtroChat() === 'aviso_admin'"
-              (click)="filtroChat.set('aviso_admin')"
-            >
+            <button type="button" class="chat-filter-pill admin-filter" [class.active]="filtroChat() === 'aviso_admin'"
+              (click)="filtroChat.set('aviso_admin')">
               📌 Avisos Admin
+            </button>
+            <button type="button" class="chat-filter-pill bot-filter" [class.active]="filtroChat() === 'bot'"
+              (click)="filtroChat.set('bot')">
+              🤖 Asistente Bot
             </button>
           </div>
         </div>
@@ -109,45 +98,46 @@
         <!-- Flujo de Mensajes Scrolleable -->
         <div #chatScrollContainer class="chat-messages-stream">
           @for (msg of mensajesFiltrados(); track msg.id) {
-            <div
-              class="chat-message-bubble"
-              [class.is-mine]="msg.empleadoId === sucursalesService.empleadoActivo().id"
-              [class.type-alert]="msg.tipo === 'alerta_stock'"
-              [class.type-urgent]="msg.tipo === 'pedido_urgente'"
-              [class.type-admin]="msg.tipo === 'aviso_admin'"
-            >
-              <!-- Cabecera del Mensaje -->
-              <div class="msg-author-header">
-                <span class="msg-avatar">{{ msg.avatar }}</span>
-                <span class="msg-author-name">{{ msg.empleadoNombre }}</span>
-                <span class="msg-emp-id-badge">{{ msg.empleadoId }}</span>
-                <span class="msg-branch-badge">📍 {{ msg.sucursalNombre }}</span>
-                <span class="msg-time">{{ msg.fechaHora }}</span>
-              </div>
-
-              <!-- Tipo de Aviso -->
-              @if (msg.tipo === 'alerta_stock') {
-                <div class="msg-type-indicator alert">
-                  <span class="material-symbols-outlined">warning</span>
-                  <span>SOLICITUD DE STOCK / TRASPASO</span>
-                </div>
-              } @else if (msg.tipo === 'pedido_urgente') {
-                <div class="msg-type-indicator urgent">
-                  <span class="material-symbols-outlined">bolt</span>
-                  <span>PEDIDO URGENTE / PRODUCCIÓN</span>
-                </div>
-              } @else if (msg.tipo === 'aviso_admin') {
-                <div class="msg-type-indicator admin">
-                  <span class="material-symbols-outlined">campaign</span>
-                  <span>COMUNICADO OFICIAL DE DIRECCIÓN</span>
-                </div>
-              }
-
-              <!-- Cuerpo del Mensaje -->
-              <div class="msg-body-text">
-                {{ msg.texto }}
-              </div>
+          <div class="chat-message-bubble" [class.is-mine]="msg.empleadoId === sucursalesService.empleadoActivo().id"
+            [class.type-alert]="msg.tipo === 'alerta_stock'" [class.type-urgent]="msg.tipo === 'pedido_urgente'"
+            [class.type-admin]="msg.tipo === 'aviso_admin'" [class.type-bot]="msg.tipo === 'bot'">
+            <!-- Cabecera del Mensaje -->
+            <div class="msg-author-header">
+              <span class="msg-avatar">{{ msg.avatar }}</span>
+              <span class="msg-author-name">{{ msg.empleadoNombre }}</span>
+              <span class="msg-emp-id-badge" [class.bot-id]="msg.tipo === 'bot'">{{ msg.empleadoId }}</span>
+              <span class="msg-branch-badge">📍 {{ msg.sucursalNombre }}</span>
+              <span class="msg-time">{{ msg.fechaHora }}</span>
             </div>
+
+            <!-- Tipo de Aviso -->
+            @if (msg.tipo === 'alerta_stock') {
+            <div class="msg-type-indicator alert">
+              <span class="material-symbols-outlined">warning</span>
+              <span>SOLICITUD DE STOCK / TRASPASO</span>
+            </div>
+            } @else if (msg.tipo === 'pedido_urgente') {
+            <div class="msg-type-indicator urgent">
+              <span class="material-symbols-outlined">bolt</span>
+              <span>PEDIDO URGENTE / PRODUCCIÓN</span>
+            </div>
+            } @else if (msg.tipo === 'aviso_admin') {
+            <div class="msg-type-indicator admin">
+              <span class="material-symbols-outlined">campaign</span>
+              <span>COMUNICADO OFICIAL DE DIRECCIÓN</span>
+            </div>
+            } @else if (msg.tipo === 'bot') {
+            <div class="msg-type-indicator bot">
+              <span class="material-symbols-outlined">smart_toy</span>
+              <span>ASISTENTE VIRTUAL • INVENTARIO &amp; PEDIDOS</span>
+            </div>
+            }
+
+            <!-- Cuerpo del Mensaje -->
+            <div class="msg-body-text">
+              {{ msg.texto }}
+            </div>
+          </div>
           }
         </div>
 
@@ -156,44 +146,50 @@
           <!-- Selector de Tipo de Mensaje -->
           <div class="msg-type-selector">
             <span class="type-sel-label">Tipo:</span>
-            <button
-              type="button"
-              class="type-pill"
-              [class.active]="tipoMensaje() === 'normal'"
-              (click)="tipoMensaje.set('normal')"
-            >
-              💬 Mensaje Normal
+            <button type="button" class="type-pill" [class.active]="tipoMensaje() === 'normal'"
+              (click)="tipoMensaje.set('normal')">
+              💬 Normal
             </button>
-            <button
-              type="button"
-              class="type-pill alert-pill"
-              [class.active]="tipoMensaje() === 'alerta_stock'"
-              (click)="tipoMensaje.set('alerta_stock')"
-            >
+            <button type="button" class="type-pill alert-pill" [class.active]="tipoMensaje() === 'alerta_stock'"
+              (click)="tipoMensaje.set('alerta_stock')">
               ⚠️ Alerta Stock
             </button>
-            <button
-              type="button"
-              class="type-pill urgent-pill"
-              [class.active]="tipoMensaje() === 'pedido_urgente'"
-              (click)="tipoMensaje.set('pedido_urgente')"
-            >
-              🚨 Pedido Urgente
+            <button type="button" class="type-pill urgent-pill" [class.active]="tipoMensaje() === 'pedido_urgente'"
+              (click)="tipoMensaje.set('pedido_urgente')">
+              🚨 Urgente
+            </button>
+            <button type="button" class="type-pill bot-pill" [class.active]="tipoMensaje() === 'bot'"
+              (click)="tipoMensaje.set('bot')">
+              🤖 Preguntar al Bot
+            </button>
+          </div>
+
+          <!-- Atajos Rápidos para el Chatbot -->
+          <div class="bot-quick-prompts">
+            <span class="quick-label">Consultas rápidas:</span>
+            <button type="button" class="btn-bot-chip"
+              (click)="tipoMensaje.set('bot'); nuevoMensajeTexto.set('@bot stock'); enviarMensaje()">
+              📦 Ver stock disponible
+            </button>
+            <button type="button" class="btn-bot-chip"
+              (click)="tipoMensaje.set('bot'); nuevoMensajeTexto.set('@bot pedidos'); enviarMensaje()">
+              🧁 Pedidos en horno
+            </button>
+            <button type="button" class="btn-bot-chip"
+              (click)="tipoMensaje.set('bot'); nuevoMensajeTexto.set('@bot PED-1')">
+              🔍 Consultar folio PED-...
             </button>
           </div>
 
           <div class="msg-input-row">
-            <input
-              type="text"
-              placeholder="Escribe un mensaje para todas las sucursales de Durango..."
-              [ngModel]="nuevoMensajeTexto()"
-              (ngModelChange)="nuevoMensajeTexto.set($event)"
-              (keyup.enter)="enviarMensaje()"
-              class="chat-text-input"
-            />
-            <button type="button" class="btn-send-msg" (click)="enviarMensaje()">
-              <span class="material-symbols-outlined">send</span>
-              <span>Enviar</span>
+            <input type="text" [placeholder]="tipoMensaje() === 'bot'
+                ? 'Pregunta al asistente (ej. stock de tres leches, estado PED-4)...'
+                : 'Escribe un mensaje para las sucursales o menciona @bot...'" [ngModel]="nuevoMensajeTexto()"
+              (ngModelChange)="nuevoMensajeTexto.set($event)" (keyup.enter)="enviarMensaje()" class="chat-text-input" />
+            <button type="button" class="btn-send-msg" [class.is-bot-send]="tipoMensaje() === 'bot'"
+              (click)="enviarMensaje()">
+              <span class="material-symbols-outlined">{{ tipoMensaje() === 'bot' ? 'smart_toy' : 'send' }}</span>
+              <span>{{ tipoMensaje() === 'bot' ? 'Consultar' : 'Enviar' }}</span>
             </button>
           </div>
         </div>
@@ -214,23 +210,21 @@
 
           <!-- Sucursales en Turno -->
           <div class="branches-status-summary">
-            <span class="summary-label">Pastelerías Activas en Durango ({{ sucursalesService.sucursales().length }}):</span>
+            <span class="summary-label">Pastelerías Activas en Durango ({{ sucursalesService.sucursales().length
+              }}):</span>
             <div class="status-items-list">
               @for (suc of sucursalesService.sucursales(); track suc.id) {
-                <div
-                  class="worker-branch-chip"
-                  [class.active]="suc.id === sucursalesService.sucursalSeleccionadaId()"
-                  (click)="seleccionarSucursal(suc)"
-                >
-                  <div class="chip-dot" [class.open]="suc.abierto"></div>
-                  <div class="chip-info">
-                    <span class="chip-name">{{ suc.nombre }}</span>
-                    <span class="chip-encargado">Encargado: {{ suc.encargado }} ({{ suc.encargadoId }})</span>
-                  </div>
-                  <span class="chip-orders">
-                    {{ suc.pedidosActivos }} pedidos
-                  </span>
+              <div class="worker-branch-chip" [class.active]="suc.id === sucursalesService.sucursalSeleccionadaId()"
+                (click)="seleccionarSucursal(suc)">
+                <div class="chip-dot" [class.open]="suc.abierto"></div>
+                <div class="chip-info">
+                  <span class="chip-name">{{ suc.nombre }}</span>
+                  <span class="chip-encargado">Encargado: {{ suc.encargado }} ({{ suc.encargadoId }})</span>
                 </div>
+                <span class="chip-orders">
+                  {{ suc.pedidosActivos }} pedidos
+                </span>
+              </div>
               }
             </div>
           </div>
@@ -243,113 +237,88 @@
   <!-- MODAL: CAMBIAR PERFIL DE EMPLEADO -->
   <!-- ================================================================= -->
   @if (modalCambiarPerfil()) {
-    <div class="modal-backdrop" (click)="modalCambiarPerfil.set(false)">
-      <div class="modal-card profile-modal" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <div class="modal-title-group">
-            <span class="material-symbols-outlined modal-icon">badge</span>
-            <h2>Seleccionar Perfil de Empleado</h2>
-          </div>
-          <button type="button" class="btn-close-modal" (click)="modalCambiarPerfil.set(false)">✕</button>
+  <div class="modal-backdrop" (click)="modalCambiarPerfil.set(false)">
+    <div class="modal-card profile-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="material-symbols-outlined modal-icon">badge</span>
+          <h2>Seleccionar Perfil de Empleado</h2>
+        </div>
+        <button type="button" class="btn-close-modal" (click)="modalCambiarPerfil.set(false)">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-intro">
+          Elige uno de los colaboradores registrados en las sucursales de Durango o crea tu propio ID:
+        </p>
+
+        <!-- Lista de empleados predefinidos -->
+        <h4 class="sub-heading">Colaboradores en Turno:</h4>
+        <div class="employees-grid">
+          @for (emp of sucursalesService.todosLosEmpleados(); track emp.id) {
+          <button type="button" class="employee-pick-card"
+            [class.selected]="emp.id === sucursalesService.empleadoActivo().id"
+            (click)="seleccionarEmpleadoPreset(emp)">
+            <span class="emp-avatar">{{ emp.avatar }}</span>
+            <div class="emp-meta">
+              <div class="emp-id-tag">{{ emp.id }}</div>
+              <div class="emp-name">{{ emp.nombre }}</div>
+              <div class="emp-branch">{{ emp.sucursalNombre }}</div>
+            </div>
+          </button>
+          }
         </div>
 
-        <div class="modal-body">
-          <p class="modal-intro">
-            Elige uno de los colaboradores registrados en las sucursales de Durango o crea tu propio ID:
-          </p>
+        <div class="modal-divider"></div>
 
-          <!-- Lista de empleados predefinidos -->
-          <h4 class="sub-heading">Colaboradores en Turno:</h4>
-          <div class="employees-grid">
-            @for (emp of sucursalesService.todosLosEmpleados(); track emp.id) {
-              <button
-                type="button"
-                class="employee-pick-card"
-                [class.selected]="emp.id === sucursalesService.empleadoActivo().id"
-                (click)="seleccionarEmpleadoPreset(emp)"
-              >
-                <span class="emp-avatar">{{ emp.avatar }}</span>
-                <div class="emp-meta">
-                  <div class="emp-id-tag">{{ emp.id }}</div>
-                  <div class="emp-name">{{ emp.nombre }}</div>
-                  <div class="emp-branch">{{ emp.sucursalNombre }}</div>
-                </div>
-              </button>
-            }
-          </div>
-
-          <div class="modal-divider"></div>
-
-          <!-- Formulario de ID personalizado -->
-          <h4 class="sub-heading">O escribe tu ID y Sucursal personalizados:</h4>
-          <div class="custom-emp-form">
-            <div class="form-row">
-              <div class="form-field">
-                <label for="customIdInput">ID de Empleado:</label>
-                <input
-                  id="customIdInput"
-                  type="text"
-                  placeholder="Ej: EMP-077"
-                  [ngModel]="formCustomId()"
-                  (ngModelChange)="formCustomId.set($event)"
-                  class="text-input"
-                />
-              </div>
-
-              <div class="form-field">
-                <label for="customNombreInput">Nombre Completo:</label>
-                <input
-                  id="customNombreInput"
-                  type="text"
-                  placeholder="Ej: Valeria Morales"
-                  [ngModel]="formCustomNombre()"
-                  (ngModelChange)="formCustomNombre.set($event)"
-                  class="text-input"
-                />
-              </div>
+        <!-- Formulario de ID personalizado -->
+        <h4 class="sub-heading">O escribe tu ID y Sucursal personalizados:</h4>
+        <div class="custom-emp-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="customIdInput">ID de Empleado:</label>
+              <input id="customIdInput" type="text" placeholder="Ej: EMP-077" [ngModel]="formCustomId()"
+                (ngModelChange)="formCustomId.set($event)" class="text-input" />
             </div>
 
-            <div class="form-row">
-              <div class="form-field">
-                <label for="customRolInput">Puesto / Rol:</label>
-                <input
-                  id="customRolInput"
-                  type="text"
-                  placeholder="Ej: Maestro Pastelero"
-                  [ngModel]="formCustomRol()"
-                  (ngModelChange)="formCustomRol.set($event)"
-                  class="text-input"
-                />
-              </div>
+            <div class="form-field">
+              <label for="customNombreInput">Nombre Completo:</label>
+              <input id="customNombreInput" type="text" placeholder="Ej: Valeria Morales" [ngModel]="formCustomNombre()"
+                (ngModelChange)="formCustomNombre.set($event)" class="text-input" />
+            </div>
+          </div>
 
-              <div class="form-field">
-                <label for="customSucursalSelect">Sucursal de Durango:</label>
-                <select
-                  id="customSucursalSelect"
-                  [ngModel]="formCustomSucursalId()"
-                  (ngModelChange)="formCustomSucursalId.set($event)"
-                  class="select-input"
-                >
-                  @for (s of sucursalesService.sucursales(); track s.id) {
-                    <option [value]="s.id">{{ s.nombre }}</option>
-                  }
-                </select>
-              </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="customRolInput">Puesto / Rol:</label>
+              <input id="customRolInput" type="text" placeholder="Ej: Maestro Pastelero" [ngModel]="formCustomRol()"
+                (ngModelChange)="formCustomRol.set($event)" class="text-input" />
             </div>
 
-            <button type="button" class="btn-save-custom-emp" (click)="guardarPerfilPersonalizado()">
-              <span class="material-symbols-outlined">how_to_reg</span>
-              <span>Guardar y Entrar como este Empleado</span>
-            </button>
+            <div class="form-field">
+              <label for="customSucursalSelect">Sucursal de Durango:</label>
+              <select id="customSucursalSelect" [ngModel]="formCustomSucursalId()"
+                (ngModelChange)="formCustomSucursalId.set($event)" class="select-input">
+                @for (s of sucursalesService.sucursales(); track s.id) {
+                <option [value]="s.id">{{ s.nombre }}</option>
+                }
+              </select>
+            </div>
           </div>
-        </div>
 
-        <div class="modal-footer">
-          <button type="button" class="btn-modal-primary" (click)="modalCambiarPerfil.set(false)">
-            Cerrar
+          <button type="button" class="btn-save-custom-emp" (click)="guardarPerfilPersonalizado()">
+            <span class="material-symbols-outlined">how_to_reg</span>
+            <span>Guardar y Entrar como este Empleado</span>
           </button>
         </div>
       </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-primary" (click)="modalCambiarPerfil.set(false)">
+          Cerrar
+        </button>
+      </div>
     </div>
+  </div>
   }
 </div>

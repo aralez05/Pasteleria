@@ -310,6 +310,7 @@
 .chat-messages-stream::-webkit-scrollbar {
   width: 6px;
 }
+
 .chat-messages-stream::-webkit-scrollbar-thumb {
   background: #E0BA9B;
   border-radius: 9999px;
@@ -410,10 +411,12 @@
   background: #F39C12;
   color: #FFFFFF;
 }
+
 .msg-type-indicator.urgent {
   background: #E74C3C;
   color: #FFFFFF;
 }
+
 .msg-type-indicator.admin {
   background: var(--color-primary);
   color: #FFFFFF;
@@ -472,6 +475,7 @@
 .type-pill.alert-pill.active {
   background: #D35400;
 }
+
 .type-pill.urgent-pill.active {
   background: #C0392B;
 }
@@ -856,4 +860,74 @@
   font-weight: 700;
   border: none;
   cursor: pointer;
+}
+
+/* ==========================================================================
+   ESTILOS DEL CHATBOT ASISTENTE EN EL CHAT INTER-SUCURSALES
+   ========================================================================== */
+
+.chat-filter-pill.bot-filter.active {
+  background: var(--color-green-agave);
+  border-color: var(--color-green-agave);
+  color: var(--text-white);
+}
+
+.chat-message-bubble.type-bot {
+  border-color: var(--color-green-agave);
+  background: #E8F8F5;
+  border-left: 5px solid var(--color-green-agave);
+}
+
+.msg-emp-id-badge.bot-id {
+  background: var(--color-green-agave);
+  color: #FFFFFF;
+}
+
+.msg-type-indicator.bot {
+  background: var(--color-green-agave);
+  color: #FFFFFF;
+}
+
+.type-pill.bot-pill.active {
+  background: var(--color-green-agave);
+  border-color: var(--color-green-agave);
+  color: var(--text-white);
+}
+
+.bot-quick-prompts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.quick-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-green-agave);
+}
+
+.btn-bot-chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #E8F8F5;
+  color: var(--color-green-agave);
+  border: 1px solid rgba(17, 122, 101, 0.35);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-bot-chip:hover {
+  background: var(--color-green-agave);
+  color: #FFFFFF;
+}
+
+.btn-send-msg.is-bot-send {
+  background: var(--color-green-agave);
+}
+
+.btn-send-msg.is-bot-send:hover {
+  background: #0E6251;
 }

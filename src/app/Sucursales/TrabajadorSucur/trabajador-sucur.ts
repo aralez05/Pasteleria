@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   computed,
+  effect,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -36,11 +37,11 @@ export class TrabajadorSucur implements AfterViewInit, OnDestroy {
   /** Texto del nuevo mensaje a enviar */
   readonly nuevoMensajeTexto = signal<string>('');
 
-  /** Tipo de mensaje a enviar */
-  readonly tipoMensaje = signal<'normal' | 'alerta_stock' | 'pedido_urgente'>('normal');
+  /** Tipo de mensaje a enviar (incluye consulta directa al chatbot) */
+  readonly tipoMensaje = signal<'normal' | 'alerta_stock' | 'pedido_urgente' | 'bot'>('normal');
 
-  /** Filtro del chat */
-  readonly filtroChat = signal<'todos' | 'alerta_stock' | 'pedido_urgente' | 'aviso_admin'>('todos');
+  /** Filtro del chat (incluye filtro de respuestas del chatbot) */
+  readonly filtroChat = signal<'todos' | 'alerta_stock' | 'pedido_urgente' | 'aviso_admin' | 'bot'>('todos');
 
   /** Modal para cambiar de perfil de empleado */
   readonly modalCambiarPerfil = signal<boolean>(false);
@@ -58,6 +59,14 @@ export class TrabajadorSucur implements AfterViewInit, OnDestroy {
     if (f === 'todos') return todos;
     return todos.filter((m) => m.tipo === f);
   });
+
+  constructor() {
+    // Mantiene el chat abajo cada vez que entra un mensaje nuevo o responde el bot
+    effect(() => {
+      this.sucursalesService.chatMensajes();
+      setTimeout(() => this.scrollChatToBottom(), 60);
+    });
+  }
 
   ngAfterViewInit(): void {
     setTimeout(() => {
@@ -153,10 +162,6 @@ export class TrabajadorSucur implements AfterViewInit, OnDestroy {
     this.sucursalesService.enviarMensaje(txt, this.tipoMensaje());
     this.nuevoMensajeTexto.set('');
     this.tipoMensaje.set('normal');
-
-    setTimeout(() => {
-      this.scrollChatToBottom();
-    }, 50);
   }
 
   seleccionarEmpleadoPreset(emp: Empleado): void {

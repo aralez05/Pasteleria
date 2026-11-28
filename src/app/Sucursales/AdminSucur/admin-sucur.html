@@ -318,7 +318,7 @@
           </p>
           <div class="ann-input-row">
             <input type="text"
-              placeholder="Escribe tu aviso administrativo (ej. Nuevas promociones, inspección de calidad, inventario mensual)..."
+              placeholder="Escribe tu aviso administrativo (ej. Nuevas promociones, inspección de calidad) o escribe @bot stock..."
               [ngModel]="avisoAdminTexto()" (ngModelChange)="avisoAdminTexto.set($event)"
               (keyup.enter)="enviarAvisoAdmin()" class="admin-input" />
             <button type="button" class="btn-publish-ann" (click)="enviarAvisoAdmin()">
@@ -328,15 +328,19 @@
           </div>
         </div>
 
-        <!-- Historial Completo del Chat de Empleados -->
+        <!-- Historial Completo del Chat de Empleados y Bot -->
         <div class="admin-chat-feed">
-          <h3 class="feed-title">Monitoreo del Chat Inter-Sucursales</h3>
+          <h3 class="feed-title">Monitoreo del Chat Inter-Sucursales &amp; Asistente Bot</h3>
           <div class="feed-stream">
             @for (msg of sucursalesService.chatMensajes(); track msg.id) {
-            <div class="feed-msg-card" [class.is-admin]="msg.tipo === 'aviso_admin'">
+            <div class="feed-msg-card"
+              [class.is-admin]="msg.tipo === 'aviso_admin'"
+              [class.is-bot]="msg.tipo === 'bot'">
               <div class="msg-meta">
                 <span class="msg-author">{{ msg.avatar }} {{ msg.empleadoNombre }} ({{ msg.empleadoId }})</span>
-                <span class="msg-branch">📍 {{ msg.sucursalNombre }}</span>
+                <span class="msg-branch" [class.bot-branch]="msg.tipo === 'bot'">
+                  {{ msg.tipo === 'bot' ? '🤖 Asistente Automático' : '📍 ' + msg.sucursalNombre }}
+                </span>
                 <span class="msg-time">{{ msg.fechaHora }}</span>
               </div>
               <div class="msg-text">{{ msg.texto }}</div>

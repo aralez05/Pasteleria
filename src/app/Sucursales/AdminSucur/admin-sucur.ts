@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
-import { SucursalesService, Sucursal, InventarioItem } from '../sucursales.service';
+import { SucursalesService } from '../sucursales.service';
 
 @Component({
   selector: 'app-admin-sucur',
@@ -215,7 +215,6 @@ export class AdminSucur implements AfterViewInit, OnDestroy {
     const txt = this.avisoAdminTexto().trim();
     if (!txt) return;
 
-    // Emite como administración general
     const adminEmp = {
       id: 'EMP-001',
       nombre: 'Dirección General Olenka',
@@ -225,10 +224,17 @@ export class AdminSucur implements AfterViewInit, OnDestroy {
       avatar: '👑',
     };
     this.sucursalesService.seleccionarEmpleadoActivo(adminEmp);
-    this.sucursalesService.enviarMensaje(`📌 AVISO OFICIAL DE DIRECCIÓN: ${txt}`, 'aviso_admin');
+
+    const esConsultaBot = /@bot\b/i.test(txt);
+    const textoFinal = esConsultaBot ? txt : `📌 AVISO OFICIAL DE DIRECCIÓN: ${txt}`;
+    this.sucursalesService.enviarMensaje(textoFinal, esConsultaBot ? 'bot' : 'aviso_admin');
 
     this.avisoAdminTexto.set('');
-    this.mostrarToast('📢 Comunicado oficial enviado a todas las sucursales.');
+    this.mostrarToast(
+      esConsultaBot
+        ? '🤖 Consulta enviada al asistente en el chat.'
+        : '📢 Comunicado oficial enviado a todas las sucursales.'
+    );
   }
 
   mostrarToast(msj: string): void {
