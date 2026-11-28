@@ -1,10 +1,78 @@
+// 1. IMPORTACIONES (Arriba del todo, sin duplicados)
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { PedidosService, Pedido } from '../pedidos.service';
 import { SucursalesService } from '../../Sucursales/sucursales.service';
 
+// 2. INTERFACES DE LA IA (Justo antes de @Component)
+export interface AlertaIA {
+  producto: string;
+  incremento: number;
+  mensaje: string;
+  accion: string;
+}
+
+export interface ProyeccionProducto {
+  producto: string;
+  promedio_actual: number;
+  proyeccion_2_semanas: number;
+  variacion_porcentual: number;
+}
+
+@Component({
+  selector: 'app-admin', // (o el selector que ya tengas)
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  templateUrl: './admin.html',
+  styleUrl: './admin.css'
+})
+export class AdminComponent { // (mantén el nombre de clase que ya tienes)
+
+  // --- AQUÍ ESTÁN TUS SERVICIOS Y SEÑALES QUE YA TENÍAS ---
+  pedidosService = inject(PedidosService);
+  sucursalesService = inject(SucursalesService);
+  // (tus otras variables como busqueda, sucursalFiltro, etc.)
+
+  // 3. AQUÍ PEGAS LO NUEVO DE PASTRYTREND AI (Dentro de la clase)
+  private http = inject(HttpClient);
+  private readonly IA_API_URL = 'https://bakcend-5pyr.onrender.com/api/ia/proyecciones';
+
+  pestanaActiva = signal<'pedidos' | 'proyecciones'>('pedidos');
+  cargandoIA = signal<boolean>(false);
+  alertasIA = signal<AlertaIA[]>([]);
+  proyeccionesTabla = signal<ProyeccionProducto[]>([]);
+  ultimaActualizacionIA = signal<string>('');
+
+  // --- AQUÍ ESTÁN TUS FUNCIONES QUE YA TENÍAS (verDetalle, actualizarEstadoAdmin, etc.) ---
+
+  // 4. AQUÍ PEGAS LAS 2 FUNCIONES DE LA IA (Antes de la última llave '}' que cierra la clase)
+  cambiarPestana(tab: 'pedidos' | 'proyecciones') {
+    this.pestanaActiva.set(tab);
+    if (tab === 'proyecciones' && this.alertasIA().length === 0 && this.proyeccionesTabla().length === 0) {
+      this.cargarProyeccionesIA();
+    }
+  }
+
+  cargarProyeccionesIA() {
+    this.cargandoIA.set(true);
+    this.http.get<any>(this.IA_API_URL).subscribe({
+      next: (res) => {
+        this.alertasIA.set(res.alertas || []);
+        this.proyeccionesTabla.set(res.proyeccion_semanal || []);
+        this.ultimaActualizacionIA.set(res.fecha_analisis || '');
+        this.cargandoIA.set(false);
+      },
+      error: (err) => {
+        console.error('Error cargando PastryTrend AI:', err);
+        this.cargandoIA.set(false);
+      }
+    });
+  }
+
+} 
 @Component({
   selector: 'app-admin-pedidos',
   standalone: true,

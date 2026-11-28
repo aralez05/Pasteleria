@@ -36,7 +36,29 @@
       <p class="pedidos-subtitle">
         Visualiza y audita en tiempo real el flujo de pedidos de todas las sucursales de Durango, volumen de ventas y tiempos de horneado.
       </p>
+      <!-- SELECTOR DE PESTAÑAS (PEDIDOS vs PASTRYTREND AI) -->
+   <div class="admin-tabs-bar">
+     <button 
+       type="button" 
+       class="admin-tab-btn" 
+       [class.active]="pestanaActiva() === 'pedidos'"
+       (click)="cambiarPestana('pedidos')"
+     >
+       <span class="material-symbols-outlined">receipt_long</span>
+       <span>Auditoría de Pedidos</span>
+     </button>
 
+     <button 
+       type="button" 
+       class="admin-tab-btn tab-ia" 
+       [class.active]="pestanaActiva() === 'proyecciones'"
+       (click)="cambiarPestana('proyecciones')"
+     >
+       <span class="material-symbols-outlined">auto_awesome</span>
+       <span>Proyecciones (PastryTrend AI)</span>
+     </button>
+   </div>
+@if (pestanaActiva() === 'pedidos') {
       <!-- 4 TARJETAS KPI GLOBALES DE TODAS LAS TIENDAS -->
       <div class="kpi-master-grid">
         <div class="kpi-master-card card-total">
@@ -264,7 +286,103 @@
       </div>
     }
   </div>
+}
 
+ <!-- =================================================================== -->
+ <!-- NUEVA PESTAÑA: PROYECCIONES (PASTRYTREND AI)                        -->
+ <!-- =================================================================== -->
+ @if (pestanaActiva() === 'proyecciones') {
+   <section class="ia-dashboard-section">
+     <div class="ia-header-bar">
+       <div>
+         <h2 class="ia-section-title">
+           <span class="material-symbols-outlined">insights</span>
+           <span>Pronóstico de Demanda e Inventario (Próximas 2 Semanas)</span>
+         </h2>
+         <p class="ia-section-desc">
+           Modelo predictivo entrenado con el historial de pedidos entregados y estacionalidad.
+           @if (ultimaActualizacionIA()) {
+             <small> · Último análisis: {{ ultimaActualizacionIA() }}</small>
+           }
+         </p>
+       </div>
+
+       <button 
+         type="button" 
+         class="btn-recalcular-ia" 
+         (click)="cargarProyeccionesIA()" 
+         [disabled]="cargandoIA()"
+       >
+         <span class="material-symbols-outlined">refresh</span>
+         <span>{{ cargandoIA() ? 'Analizando historial...' : 'Recalcular Pronóstico' }}</span>
+       </button>
+     </div>
+
+     @if (cargandoIA()) {
+       <div class="ia-loading-card">
+         <span class="material-symbols-outlined spin-icon">psychology</span>
+         <h3>Ejecutando modelo predictivo en Python...</h3>
+         <p>Analizando tendencias de sabores, temporadas festivas y rotación de materia prima.</p>
+       </div>
+     } @else {
+       <div class="ia-alerts-grid">
+         @for (alerta of alertasIA(); track alerta.producto) {
+           <div class="ia-alert-card" [class.info-mode]="alerta.incremento === 0">
+             <div class="ia-alert-top">
+               <span class="ia-badge-growth">
+                 {{ alerta.incremento > 0 ? '+' + alerta.incremento + '% Demanda Esperada' : 'Estado del Modelo' }}
+               </span>
+             </div>
+             <h3 class="ia-product-name">{{ alerta.producto }}</h3>
+             <p class="ia-alert-msg">{{ alerta.mensaje }}</p>
+             <div class="ia-stock-box">
+               <span class="material-symbols-outlined">inventory_2</span>
+               <span><strong>Sugerencia:</strong> {{ alerta.accion }}</span>
+             </div>
+           </div>
+         } @empty {
+           <div class="ia-alert-card info-mode">
+             <h3 class="ia-product-name">Demanda Estable</h3>
+             <p class="ia-alert-msg">No se detectan picos extraordinarios mayores al 15% para las próximas dos semanas.</p>
+           </div>
+         }
+       </div>
+
+       @if (proyeccionesTabla().length > 0) {
+         <div class="admin-table-container">
+           <table class="admin-table">
+             <thead>
+               <tr>
+                 <th>Pastel / Producto</th>
+                 <th>Promedio Semanal Histórico</th>
+                 <th>Demanda Pronosticada (2 Semanas)</th>
+                 <th>Variación Estimada</th>
+               </tr>
+             </thead>
+             <tbody>
+               @for (item of proyeccionesTabla(); track item.producto) {
+                 <tr>
+                   <td><strong class="folio-text">{{ item.producto }}</strong></td>
+                   <td>{{ item.promedio_actual }} uds. / sem</td>
+                   <td><strong>{{ item.proyeccion_2_semanas }} uds.</strong></td>
+                   <td>
+                     <span 
+                       class="ia-var-pill" 
+                       [class.var-up]="item.variacion_porcentual > 0"
+                       [class.var-down]="item.variacion_porcentual < 0"
+                     >
+                       {{ item.variacion_porcentual > 0 ? '+' : '' }}{{ item.variacion_porcentual }}%
+                     </span>
+                   </td>
+                 </tr>
+               }
+             </tbody>
+           </table>
+         </div>
+       }
+     }
+   </section>
+ }
   <!-- MODAL DE ADMINISTRACIÓN Y AUDITORÍA DE PEDIDO -->
   @if (pedidoDetalle()) {
     <div class="modal-overlay" (click)="cerrarDetalle()">
